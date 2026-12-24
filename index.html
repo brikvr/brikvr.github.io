@@ -12,11 +12,11 @@
 <!-- If the repository is renamed, change the address in the next three lines. -->
 <link rel="canonical" href="https://brikpage.github.io/brik.github.io/">
 <meta property="og:url" content="https://brikpage.github.io/brik.github.io/">
-<meta property="og:image" content="https://brikpage.github.io/brik.github.io/assets/og.jpg">
+<meta property="og:image" content="https://brikpage.github.io/brik.github.io/assets/og.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%233FA9E6'/%3E%3Cstop offset='.5' stop-color='%238C7BE0'/%3E%3Cstop offset='1' stop-color='%23EA5A4E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 14h13a9.5 9.5 0 0 1 5 17.5A10.5 10.5 0 0 1 36 51H22zm7 6.5v8.5h5.5a4.25 4.25 0 0 0 0-8.5zm0 14.5v9.5h6.5a4.750 4.750 0 0 0 0-9.5z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -35,16 +35,15 @@
 
 <main>
   <header class="hero" id="top" data-name="BRIK">
-    <p class="wordmark" aria-hidden="true"><span>B</span><span>R</span><span>I</span><span>K</span></p>
-    <div class="hero-stage box"><div class="fit" style="--r:.7959"><video data-clip="hero" loop muted playsinline poster="assets/video/hero.jpg" aria-label="Avatar driven by BRIK from a headset and two tracked hands"></video></div></div>
+    <div class="hero-stage box"><div class="fit" style="--r:.7959"><video data-clip="hero" loop muted playsinline poster="assets/video/hero.jpg" aria-label="Avatar driven by BRIK from a headset and two hands: tracked hands are blue, a lost hand is red"></video><span class="tag l" aria-hidden="true"></span><span class="tag r" aria-hidden="true"></span></div></div>
     <div class="paper">
-      <h1>BRIK: Bridging Rolling Motion Priors and IK under Sparse&nbsp;Tracking</h1>
+      <h1><em>BRIK</em>: Bridging Rolling Motion Priors and IK under Sparse&nbsp;Tracking</h1>
       <p class="authors">
         <span><a href="https://hailsong.github.io">Hail Song</a><sup>1</sup></span> <span><a href="mailto:boram.yoon1206@kaist.ac.kr">Boram Yoon</a><sup>1</sup></span> <span><a href="mailto:ysshwan147@kaist.ac.kr">Seokhwan Yang</a><sup>1</sup></span> <span><a href="mailto:yjw514@kaist.ac.kr">Jiwon Yang</a><sup>1</sup></span>
         <span><a href="mailto:hjcheng@nus.edu.sg">Haojie Cheng</a><sup>2</sup></span> <span><a href="mailto:etkhoo@nus.edu.sg">Eng Tat Khoo</a><sup>2</sup></span> <span><a href="mailto:wwoo@kaist.ac.kr">Woontack Woo</a><sup>1,3</sup></span>
       </p>
       <p class="affils"><span><sup>1</sup>KAIST UVR Lab</span> <span><sup>2</sup>National University of Singapore</span> <span><sup>3</sup>KAIST KI-ITC ARRC</span></p>
-      <p class="venue">IEEE VR 2027</p>
+      <p class="venue">To appear at IEEE VR 2027</p>
       <div class="links">
         <!-- When the paper and the code are public, turn these two spans into <a class="btn" href="..."> and drop the <small>. -->
         <span class="btn soon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper<small>soon</small></span>
@@ -72,6 +71,7 @@
           <div><h3><i class="dot teal"></i>Learned prior</h3><p>Smooth, but the wrist leaves the tracked hand.</p><svg class="spark" id="spark-gap" role="img" aria-label="Distance from the wrist to the tracked hand over the clip"></svg></div>
           <div><h3><i class="dot peach"></i>Hard-switched IK</h3><p>On the hand, but the arm jumps when tracking returns.</p><svg class="spark" id="spark-jerk" role="img" aria-label="Wrist jerk over the clip, with one spike where tracking returns"></svg></div>
         </div>
+        <p class="fine barnote">Bars: full-body velocity error and jitter over the last half second.</p>
       </div>
     </div>
   </section>
@@ -99,7 +99,7 @@
     <div class="pin">
       <h2 class="cap">One reliability signal.<br><span class="mute">For <em>inference</em> and <em>training</em>.</span></h2>
       <figure class="vis card zoom" style="--r:1.9864">
-        <button type="button" class="zoomer" aria-label="Enlarge the method figure"><img src="assets/figures/overview.webp" width="2600" height="1309" loading="lazy" alt="Method figure. A: sparse tracking feeds the rolling motion prior; its wrist is blended with the tracked hand by the IK correction weight, and two-bone IK gives the final pose. B: the prior is trained with validity-masked wrist supervision and jerk matching."></button>
+        <button type="button" class="zoomer" aria-label="Enlarge the method figure"><picture><source media="(max-width: 760px)" srcset="assets/figures/overview-m.webp" width="1300" height="2552"><img src="assets/figures/overview.webp" width="2600" height="1298" loading="lazy" alt="Method figure. A: sparse tracking feeds the rolling motion prior; its wrist is blended with the tracked hand by the IK correction weight, and two-bone IK gives the final pose. B: the prior is trained with validity-masked wrist supervision and jerk matching."></picture></button>
       </figure>
     </div>
   </section>
@@ -114,12 +114,12 @@
           <button type="button" data-seq="q153" aria-pressed="false">Recovery</button>
         </div>
         <div class="cmpstage box">
-          <div class="fit on" data-seq="q141"><video data-clip="q141" data-rate=".5" muted playsinline poster="assets/video/q141.jpg"></video></div>
-          <div class="fit" data-seq="q000"><video data-clip="q000" data-rate=".5" muted playsinline poster="assets/video/q000.jpg"></video></div>
-          <div class="fit" data-seq="q153"><video data-clip="q153" data-rate=".5" muted playsinline poster="assets/video/q153.jpg"></video></div>
+          <div class="fit on" data-seq="q141"><video data-clip="q141" muted playsinline poster="assets/video/q141.jpg"></video></div>
+          <div class="fit" data-seq="q000"><video data-clip="q000" muted playsinline poster="assets/video/q000.jpg"></video></div>
+          <div class="fit" data-seq="q153"><video data-clip="q153" muted playsinline poster="assets/video/q153.jpg"></video></div>
         </div>
         <div class="tracks" aria-hidden="true"><span>Left hand</span><svg data-h="0"></svg><span>Right hand</span><svg data-h="1"></svg></div>
-        <p class="fine"><i class="dot sky"></i>tracked <i class="dot coral"></i>lost · GORP sequences, measured headset input, half speed</p>
+        <p class="fine"><i class="dot sky"></i>tracked <i class="dot coral"></i>lost · GORP sequences, measured headset input. Bars cover the last half second; benchmark averages follow below.</p>
       </div>
     </div>
   </section>
@@ -130,7 +130,8 @@
       <figure class="vis card qual" style="--r:1.77">
         <div class="qualin">
           <div class="qlabels" aria-hidden="true"><span style="top:13%">User motion</span><span style="top:36%">Tracking input</span><span style="top:59%"><b>BRIK</b></span><span style="top:86.5%">RPM-Smooth</span></div>
-          <img src="assets/figures/qualitative.webp" width="2142" height="1358" loading="lazy" alt="Qualitative figure. Two users in a headset, the tracking input, and the avatars reconstructed by BRIK and by RPM-Smooth. BRIK follows the crossing arms and realigns with the left hand once its tracking returns; RPM-Smooth does not reach the tracked wrists.">
+          <picture><source media="(max-width: 760px)" srcset="assets/figures/qualitative-m.webp" width="1057" height="2772"><img src="assets/figures/qualitative.webp" width="2142" height="1357" loading="lazy" alt="Qualitative figure. Two users in a headset, the tracking input, and the avatars reconstructed by BRIK and by RPM-Smooth. BRIK follows the crossing arms and realigns with the left hand once its tracking returns; RPM-Smooth does not reach the tracked wrists."></picture>
+          <div class="qchips" aria-hidden="true"></div>
         </div>
       </figure>
     </div>
@@ -172,7 +173,7 @@
   <div class="night">
     <section class="ch dark" id="video" data-name="Video">
       <h2 class="cap">See it <em>in motion</em>.</h2>
-      <div class="vis player"><video controls playsinline preload="none" poster="assets/video/talk.jpg" src="assets/video/talk.mp4"><track kind="captions" srclang="en" label="English" src="assets/video/talk.vtt"></video></div>
+      <div class="vis player"><video controls playsinline preload="none" poster="assets/video/talk.jpg?v=2" src="assets/video/talk.mp4?v=2"><track kind="captions" srclang="en" label="English" src="assets/video/talk.vtt"></video></div>
     </section>
 
     <section class="credits dark" id="tldr" data-name="TL;DR &amp; BibTeX">
@@ -192,9 +193,13 @@
   </div>
 </main>
 
+<div class="speed" id="speed" role="group" aria-label="Playback speed of the avatar clips">
+  <label for="rate">Speed</label>
+  <div><input id="rate" type="range" min="0" max="2" step="1" value="2"><p aria-hidden="true"><span>0.5×</span><span>0.75×</span><span>1×</span></p></div>
+</div>
 <dialog id="zoom" aria-label="Method figure"><button type="button" aria-label="Close">×</button><div><img src="assets/figures/overview.webp" alt="Method figure, enlarged"></div></dialog>
 <div id="tip" role="status" hidden></div>
-<script src="assets/clips.js"></script>
-<script src="assets/page.js"></script>
+<script src="assets/clips.js?v=2"></script>
+<script src="assets/page.js?v=2"></script>
 </body>
 </html>

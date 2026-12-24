@@ -46,7 +46,8 @@
   addEventListener('scroll', hideTip, { passive: true });
 
   /* ---------------------------------------------------------------- clips: play in view, hold, dissolve, repeat */
-  const clips = {};
+  const clips = {}, RATES = [.5, .75, 1];
+  let rate = 1;        // set by the speed slider; the opening clip always runs at 1
   for (const v of $$('video[data-clip]')) {
     const name = v.dataset.clip, c = clips[name] = { v, want: false, frames: [], timer: 0 };
     if (C[name]) v.parentElement.style.setProperty('--r', C[name].w / C[name].h);
@@ -62,7 +63,7 @@
       c.want = on; clearTimeout(c.timer);
       if (!on) return v.pause();
       if (calm) return;
-      v.playbackRate = v.defaultPlaybackRate = +v.dataset.rate || 1;
+      v.playbackRate = v.defaultPlaybackRate = name === 'hero' ? 1 : rate;
       if (v.ended) v.currentTime = 0;
       v.classList.remove('blink'); v.play().catch(() => {});
     };
@@ -70,6 +71,41 @@
       if (!c.want) return;
       c.timer = setTimeout(() => { v.classList.add('blink'); c.timer = setTimeout(() => { if (c.want) { v.currentTime = 0; c.set(true); } }, 320); }, 900);
     });
+  }
+
+  /* one speed slider for all avatar clips from the second chapter on */
+  {
+    const r = $('#rate'), marks = $$('#speed span');
+    const put = () => {
+      rate = RATES[r.value]; r.setAttribute('aria-valuetext', rate + '×'); r.style.setProperty('--v', r.value / 2);
+      marks.forEach((m, i) => m.classList.toggle('now', i === +r.value));
+      for (const k in clips) if (k !== 'hero') clips[k].v.playbackRate = clips[k].v.defaultPlaybackRate = rate;
+    };
+    r.addEventListener('input', put); marks.forEach((m, i) => m.addEventListener('click', () => { r.value = i; put(); })); put();
+  }
+
+  /* opening clip: a small label beside each measured hand; a lost hand stays where it was last seen and fades */
+  $$('.tag').forEach((el, i) => {
+    const { hands: { [i]: at }, valid: { [i]: ok } } = C.hero, box = el.parentElement;
+    let was = '';
+    clips.hero.frames.push((f) => {
+      const [x, y, a] = at[f], s = ok[f];
+      if (s !== was) { was = s; el.textContent = s === '1' ? 'Tracked' : 'Lost'; el.classList.toggle('lost', s !== '1'); }
+      el.style.transform = `translate(${x * box.clientWidth}px, ${y * box.clientHeight}px)`; el.style.opacity = a;
+    });
+    clips.hero.frames.at(-1)(0);
+  });
+
+  /* live bars at the lower left of every avatar: velocity error and jitter against the ground truth */
+  const TINT = { pair: ['#36ae8a', '#ee8a70'], gate: ['#5f8fe8'], q141: ['#9aa1b5', '#36ae8a', '#5f8fe8'] };
+  for (const k of ['pair', 'gate', 'q141', 'q000', 'q153']) {
+    const { live } = C[k], cmp = k[0] === 'q', top = cmp ? [30, 1.6] : [20, 3];     // full scale of the two bars
+    const el = document.createElement('div'); el.className = 'meters'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = live.map((_, i) => `<div class="meter" style="--c:${(TINT[k] || TINT.q141)[i]}"><p>Vel. error <small>cm/s</small></p><div><i></i><b></b></div><p>Jitter <small>10² m/s³</small></p><div><i></i><b></b></div></div>`).join('');
+    clips[k].v.parentElement.append(el);
+    const bar = $$('i', el), num = $$('b', el);
+    const show = (f) => live.forEach((s, i) => s.forEach((v, q) => { bar[i * 2 + q].style.setProperty('--v', clamp(v[f] / top[q])); num[i * 2 + q].textContent = v[f].toFixed(q ? 2 : 1); }));
+    clips[k].frames.push(show); show(0);
   }
 
   /* a strip of tracked / lost bands from a per-frame validity string */
@@ -229,6 +265,9 @@
   drawBoxes();
   segs($('.study .seg'), 'set', (s) => { set = s === 'emb' ? EMB : MQ; drawBoxes(); });
 
+  /* on a phone the qualitative figure is stacked per user: label every strip */
+  $('.qchips').innerHTML = [12.8, 12.9, 35.4, 48.95, 63.5, 63.6, 86.3, 100].map((t, i) => `<span class="${i % 4 === 1 ? '' : 'up'}" style="top:${t}%">${['User motion', 'Tracking input', '<b>BRIK</b>', 'RPM-Smooth'][i % 4]}</span>`).join('');
+
   /* ---------------------------------------------------------------- chapters */
   const visible = new Set();
   const enter = { problem: () => clips.pair.set(true), gate: () => clips.gate.set(true), compare: () => clips[seq].set(true), results: () => { resOn = true; drawRes(); }, study: () => { studyOn = true; $$('.g', boxes).forEach((g) => g.classList.add('up')); } };
@@ -236,6 +275,7 @@
   const io = new IntersectionObserver((es) => es.forEach(({ target: t, isIntersecting: on }) => {
     if (on === visible.has(t.id)) return;
     if (on) { visible.add(t.id); t.classList.add('on'); enter[t.id]?.(); } else { visible.delete(t.id); leave[t.id]?.(); }
+    $('#speed').classList.toggle('on', ['problem', 'gate', 'compare'].some((k) => visible.has(k)));
   }), { rootMargin: '-30% 0px -30% 0px' });
   $$('.ch').forEach((c) => io.observe(c));
   new IntersectionObserver(([e]) => clips.hero.set(e.isIntersecting)).observe($('.hero-stage'));
@@ -262,6 +302,6 @@
 
   /* ---------------------------------------------------------------- the method figure, enlarged */
   const dlg = $('#zoom');
-  $('.zoomer').addEventListener('click', () => dlg.showModal());
+  $('.zoomer').addEventListener('click', () => { if (innerWidth > 760) dlg.showModal(); });     // the phone version already fills the width
   dlg.addEventListener('click', (e) => { if (e.target.tagName !== 'IMG') dlg.close(); });
 }
