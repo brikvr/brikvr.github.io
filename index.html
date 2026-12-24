@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRIK: Bridging Rolling Motion Priors and IK under Sparse Tracking</title>
+<meta name="description" content="BRIK reconstructs smooth full-body avatar motion from a headset and intermittently tracked bare hands by bridging a rolling motion prior and reliability-gated wrist IK.">
+<meta name="theme-color" content="#edf1f7">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BRIK: Bridging Rolling Motion Priors and IK under Sparse Tracking">
+<meta property="og:description" content="Smooth full-body avatar motion from a headset and intermittently tracked bare hands.">
+<!-- If the repository is renamed, change the address in the next three lines. -->
+<link rel="canonical" href="https://brikpage.github.io/brik.github.io/">
+<meta property="og:url" content="https://brikpage.github.io/brik.github.io/">
+<meta property="og:image" content="https://brikpage.github.io/brik.github.io/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%233FA9E6'/%3E%3Cstop offset='.5' stop-color='%238C7BE0'/%3E%3Cstop offset='1' stop-color='%23EA5A4E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 14h13a9.5 9.5 0 0 1 5 17.5A10.5 10.5 0 0 1 36 51H22zm7 6.5v8.5h5.5a4.25 4.25 0 0 0 0-8.5zm0 14.5v9.5h6.5a4.750 4.750 0 0 0 0-9.5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<nav class="localnav" aria-label="Project">
+  <a class="brand" href="#top"><em>BRIK</em></a>
+  <div>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#study">User study</a>
+    <a href="#video">Video</a>
+  </div>
+</nav>
+<nav class="dots" aria-label="Chapters"></nav>
+
+<main>
+  <header class="hero" id="top" data-name="BRIK">
+    <p class="wordmark" aria-hidden="true"><span>B</span><span>R</span><span>I</span><span>K</span></p>
+    <div class="hero-stage box"><div class="fit" style="--r:.7959"><video data-clip="hero" loop muted playsinline poster="assets/video/hero.jpg" aria-label="Avatar driven by BRIK from a headset and two tracked hands"></video></div></div>
+    <div class="paper">
+      <h1>BRIK: Bridging Rolling Motion Priors and IK under Sparse&nbsp;Tracking</h1>
+      <p class="authors">
+        <span><a href="https://hailsong.github.io">Hail Song</a><sup>1</sup></span> <span><a href="mailto:boram.yoon1206@kaist.ac.kr">Boram Yoon</a><sup>1</sup></span> <span><a href="mailto:ysshwan147@kaist.ac.kr">Seokhwan Yang</a><sup>1</sup></span> <span><a href="mailto:yjw514@kaist.ac.kr">Jiwon Yang</a><sup>1</sup></span>
+        <span><a href="mailto:hjcheng@nus.edu.sg">Haojie Cheng</a><sup>2</sup></span> <span><a href="mailto:etkhoo@nus.edu.sg">Eng Tat Khoo</a><sup>2</sup></span> <span><a href="mailto:wwoo@kaist.ac.kr">Woontack Woo</a><sup>1,3</sup></span>
+      </p>
+      <p class="affils"><span><sup>1</sup>KAIST UVR Lab</span> <span><sup>2</sup>National University of Singapore</span> <span><sup>3</sup>KAIST KI-ITC ARRC</span></p>
+      <p class="venue">IEEE VR 2027</p>
+      <div class="links">
+        <!-- When the paper and the code are public, turn these two spans into <a class="btn" href="..."> and drop the <small>. -->
+        <span class="btn soon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper<small>soon</small></span>
+        <span class="btn soon"><svg viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></svg>Code<small>soon</small></span>
+        <a class="btn" href="#video"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.200v5.600l4.5-2.800z"/></svg>Video</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="ch" id="idea" data-name="Overview">
+    <div class="pin">
+      <h2 class="cap">Bare hands <em>come and go</em>.<br><span class="mute">The avatar keeps moving.</span></h2>
+      <figure class="vis card wipe" style="--r:2.386">
+        <img src="assets/figures/teaser.webp" width="2400" height="1006" alt="Teaser figure. Left: a headset user whose hand leaves the camera view, and one whose hands come back into view. Right: the smooth full-body avatar motion that BRIK reconstructs for both.">
+      </figure>
+    </div>
+  </section>
+
+  <section class="ch" id="problem" data-name="Prior vs. IK">
+    <div class="pin">
+      <h2 class="cap">Learned priors <em>drift</em>. <span class="nw">IK <em>snaps</em>.</span></h2>
+      <div class="vis pairbox">
+        <div class="box"><div class="fit"><video data-clip="pair" muted playsinline poster="assets/video/pair.jpg" aria-label="The same motion reconstructed by a learned prior, left, and by hard-switched IK, right"></video></div></div>
+        <div class="pairnotes">
+          <div><h3><i class="dot teal"></i>Learned prior</h3><p>Smooth, but the wrist leaves the tracked hand.</p><svg class="spark" id="spark-gap" role="img" aria-label="Distance from the wrist to the tracked hand over the clip"></svg></div>
+          <div><h3><i class="dot peach"></i>Hard-switched IK</h3><p>On the hand, but the arm jumps when tracking returns.</p><svg class="spark" id="spark-jerk" role="img" aria-label="Wrist jerk over the clip, with one spike where tracking returns"></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="gate" data-name="Gated IK">
+    <div class="pin">
+      <h2 class="cap">BRIK <em>bridges</em> the two.</h2>
+      <div class="vis gatebox">
+        <div class="box"><div class="fit">
+          <video data-clip="gate" muted playsinline poster="assets/video/gate.jpg" aria-label="BRIK through one loss and recovery of the left hand"></video>
+          <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle class="w" cx="24" cy="24" r="20" pathLength="100"/></svg>
+        </div></div>
+        <div class="gatecard card">
+          <div class="gatehead"><h3>IK weight <i>w</i> <small>left hand</small></h3><output id="gate-w">1.00</output></div>
+          <div class="gateplot"><svg id="gate-plot" viewBox="0 0 560 210" aria-hidden="true"></svg><input id="gate-scrub" type="range" min="0" max="159" value="0" aria-label="Scrub through the clip"></div>
+          <p class="gatestate" id="gate-state"></p>
+          <p class="eq" aria-label="p star equals p hat plus w times, p target minus p hat"><i>p</i>* = <span class="teal"><i class="hat">p</i></span> + <span class="coral"><i>w</i></span> ( <span class="blue"><i>p</i><sub>target</sub></span> − <span class="teal"><i class="hat">p</i></span> )</p>
+          <p class="fine">The corrected pose is never fed back, so the <span class="teal">prior</span>’s motion history stays clean.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="method" data-name="Method">
+    <div class="pin">
+      <h2 class="cap">One reliability signal.<br><span class="mute">For <em>inference</em> and <em>training</em>.</span></h2>
+      <figure class="vis card zoom" style="--r:1.9864">
+        <button type="button" class="zoomer" aria-label="Enlarge the method figure"><img src="assets/figures/overview.webp" width="2600" height="1309" loading="lazy" alt="Method figure. A: sparse tracking feeds the rolling motion prior; its wrist is blended with the tracked hand by the IK correction weight, and two-bone IK gives the final pose. B: the prior is trained with validity-masked wrist supervision and jerk matching."></button>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ch" id="compare" data-name="Comparison">
+    <div class="pin">
+      <h2 class="cap">Same signals. <em>Closer hands.</em></h2>
+      <div class="vis cmp">
+        <div class="seg" role="group" aria-label="Sequence">
+          <button type="button" data-seq="q141" aria-pressed="true">Both hands lost</button>
+          <button type="button" data-seq="q000" aria-pressed="false">Long dropout</button>
+          <button type="button" data-seq="q153" aria-pressed="false">Recovery</button>
+        </div>
+        <div class="cmpstage box">
+          <div class="fit on" data-seq="q141"><video data-clip="q141" data-rate=".5" muted playsinline poster="assets/video/q141.jpg"></video></div>
+          <div class="fit" data-seq="q000"><video data-clip="q000" data-rate=".5" muted playsinline poster="assets/video/q000.jpg"></video></div>
+          <div class="fit" data-seq="q153"><video data-clip="q153" data-rate=".5" muted playsinline poster="assets/video/q153.jpg"></video></div>
+        </div>
+        <div class="tracks" aria-hidden="true"><span>Left hand</span><svg data-h="0"></svg><span>Right hand</span><svg data-h="1"></svg></div>
+        <p class="fine"><i class="dot sky"></i>tracked <i class="dot coral"></i>lost · GORP sequences, measured headset input, half speed</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="live" data-name="Real users">
+    <div class="pin">
+      <h2 class="cap">On <em>real users</em>, too.</h2>
+      <figure class="vis card qual" style="--r:1.77">
+        <div class="qualin">
+          <div class="qlabels" aria-hidden="true"><span style="top:13%">User motion</span><span style="top:36%">Tracking input</span><span style="top:59%"><b>BRIK</b></span><span style="top:86.5%">RPM-Smooth</span></div>
+          <img src="assets/figures/qualitative.webp" width="2142" height="1358" loading="lazy" alt="Qualitative figure. Two users in a headset, the tracking input, and the avatars reconstructed by BRIK and by RPM-Smooth. BRIK follows the crossing arms and realigns with the left hand once its tracking returns; RPM-Smooth does not reach the tracked wrists.">
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ch" id="results" data-name="Results">
+    <div class="pin">
+      <h2 class="cap">Lowest <em>velocity error</em>.<br><span class="mute">With jitter kept low.</span></h2>
+      <div class="vis res">
+        <div class="seg" role="group" aria-label="Metric">
+          <button type="button" data-metric="v" aria-pressed="true">Velocity error</button>
+          <button type="button" data-metric="p" aria-pressed="false">Position error</button>
+          <button type="button" data-metric="t" aria-pressed="false">All numbers</button>
+        </div>
+        <div class="resgrid">
+          <div class="card pad"><h3 id="bars-t"></h3><div class="bars" id="bars"></div></div>
+          <div class="card pad"><h3 id="sc-t"></h3><svg id="scatter" viewBox="0 0 520 330" role="img"></svg></div>
+        </div>
+        <div class="card pad restable" hidden><div class="scroll"><table id="table"></table></div></div>
+        <p class="fine">GORP hand-tracking benchmark, lower is better. RPM-Smooth stays the smoothest, most of all at tracking transitions. AvatarPoser to HMD-Poser as reported in the RPM paper; BRIK is a three-seed mean.<span id="outnote"> Outside the plot: <span id="out"></span>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="study" data-name="User study">
+    <div class="pin">
+      <h2 class="cap">Feels more like <em>your own body</em>.<br><span class="mute">24 people, in VR, <span class="nw">with bare hands.</span></span></h2>
+      <div class="vis study">
+        <div class="seg" role="group" aria-label="Measures">
+          <button type="button" data-set="emb" aria-pressed="true">Embodiment</button>
+          <button type="button" data-set="mq" aria-pressed="false">Motion quality</button>
+        </div>
+        <div class="card pad"><div class="legend"><span><i style="--c:#5eb1d6"></i>BRIK</span><span><i style="--c:#70d7af"></i>BRIK-Prior</span><span><i style="--c:#e78b9a"></i>RPM-Smooth</span><span><b class="mean"></b>mean</span></div><div class="boxes" id="boxes"></div></div>
+        <p class="fine" id="study-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="night">
+    <section class="ch dark" id="video" data-name="Video">
+      <h2 class="cap">See it <em>in motion</em>.</h2>
+      <div class="vis player"><video controls playsinline preload="none" poster="assets/video/talk.jpg" src="assets/video/talk.mp4"><track kind="captions" srclang="en" label="English" src="assets/video/talk.vtt"></video></div>
+    </section>
+
+    <section class="credits dark" id="tldr" data-name="TL;DR &amp; BibTeX">
+      <h2 class="eyebrow">TL;DR</h2>
+      <p class="tldr"><strong>BRIK</strong> keeps a <strong>rolling motion prior</strong> running at all times and lets <strong>wrist IK</strong> correct the arms only as far as each hand’s tracking can be trusted. The body stays coherent while a hand is lost, and the wrist glides back once it returns.</p>
+      <div class="links" id="links2"></div>
+      <div class="bibtex"><h2 class="eyebrow">BibTeX</h2><pre><code>TBD</code></pre></div>
+      <footer>
+        <div class="logos">
+          <span class="logo kaist" role="img" aria-label="KAIST"><img src="assets/logos/kaist.svg" alt=""><img src="assets/logos/kaist.svg" alt=""></span>
+          <span class="logo uvr" role="img" aria-label="KAIST UVR Lab"><img src="assets/logos/uvrlab.png" alt=""><img src="assets/logos/uvrlab.png" alt=""></span>
+          <span class="logo nus" role="img" aria-label="National University of Singapore"><img src="assets/logos/nus.svg" alt=""><img src="assets/logos/nus.svg" alt=""></span>
+        </div>
+        <a href="#top">Back to top</a>
+      </footer>
+    </section>
+  </div>
+</main>
+
+<dialog id="zoom" aria-label="Method figure"><button type="button" aria-label="Close">×</button><div><img src="assets/figures/overview.webp" alt="Method figure, enlarged"></div></dialog>
+<div id="tip" role="status" hidden></div>
+<script src="assets/clips.js"></script>
+<script src="assets/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+WEBVTT
+
+1
+00:00:02.200 --> 00:00:06.850
+This is BRIK: bridging rolling motion
+priors and inverse kinematics,
+
+2
+00:00:07.200 --> 00:00:11.750
+for full-body avatars under sparse
+and unreliable hand tracking.
+
+3
+00:00:14.150 --> 00:00:16.238
+As XR headsets become lighter,
+
+4
+00:00:16.238 --> 00:00:21.250
+interaction is shifting from handheld
+controllers to bare-hand tracking.
+
+5
+00:00:21.700 --> 00:00:23.644
+To drive a full-body avatar,
+
+6
+00:00:23.644 --> 00:00:28.225
+the system observes only three
+points: the head and the two hands.
+
+7
+00:00:28.675 --> 00:00:32.400
+And with camera-based tracking,
+even the hands come and go.
+
+8
+00:00:32.850 --> 00:00:37.150
+They drop out whenever they leave the
+cameras' view or become occluded.
+
+9
+00:00:37.600 --> 00:00:42.475
+Yet the avatar has to keep moving, and
+it has to stay with the user's hands.
+
+10
+00:00:44.275 --> 00:00:48.025
+Learned motion priors handle
+missing signals gracefully.
+
+11
+00:00:48.525 --> 00:00:50.863
+They produce smooth, plausible motion,
+
+12
+00:00:50.863 --> 00:00:54.925
+but the wrist drifts away from
+where the hand is actually tracked.
+
+13
+00:00:55.425 --> 00:00:57.787
+Inverse kinematics does the opposite.
+
+14
+00:00:57.787 --> 00:01:03.150
+It places the wrist exactly on the tracked
+hand, but only while the hand is visible.
+
+15
+00:01:03.650 --> 00:01:07.375
+Each time tracking drops
+or returns, the arm snaps.
+
+16
+00:01:07.875 --> 00:01:12.625
+BRIK bridges the two, and treats these
+transitions as part of the problem.
+
+17
+00:01:14.625 --> 00:01:16.450
+BRIK has two parts.
+
+18
+00:01:16.900 --> 00:01:19.670
+A rolling motion prior
+keeps the whole body
+
+19
+00:01:19.670 --> 00:01:22.375
+moving coherently from the sparse signals,
+
+20
+00:01:22.825 --> 00:01:26.146
+and a reliability-gated
+wrist IK restores hand
+
+21
+00:01:26.146 --> 00:01:29.250
+precision whenever
+tracking can be trusted.
+
+22
+00:01:31.650 --> 00:01:34.150
+The prior is a rolling predictor.
+
+23
+00:01:34.600 --> 00:01:35.564
+At every frame,
+
+24
+00:01:35.564 --> 00:01:40.964
+it reads a short window of recent motion
+together with the current tracking signals,
+
+25
+00:01:40.964 --> 00:01:42.700
+and predicts the next pose.
+
+26
+00:01:43.150 --> 00:01:48.311
+When a hand is lost, the prediction
+simply continues from the motion history,
+
+27
+00:01:48.311 --> 00:01:50.925
+so the body never freezes or collapses.
+
+28
+00:01:53.125 --> 00:01:57.900
+On top of the prior, a two-bone IK
+pulls each wrist to its tracked hand.
+
+29
+00:01:58.400 --> 00:02:02.350
+Its influence is set per hand
+by a reliability weight.
+
+30
+00:02:02.850 --> 00:02:07.325
+While the hand is tracked, the weight
+is one, and the wrist follows the hand.
+
+31
+00:02:07.825 --> 00:02:09.191
+When tracking is lost,
+
+32
+00:02:09.191 --> 00:02:13.848
+the weight fades out over a few frames
+while holding the last valid target,
+
+33
+00:02:13.848 --> 00:02:15.400
+and the prior takes over.
+
+34
+00:02:15.900 --> 00:02:19.192
+When the hand returns, the
+weight ramps up smoothly,
+
+35
+00:02:19.192 --> 00:02:22.800
+so the wrist glides back to
+the hand instead of snapping.
+
+36
+00:02:23.300 --> 00:02:26.070
+The corrected pose is what the user sees,
+
+37
+00:02:26.070 --> 00:02:31.475
+but it is never fed back into the prior,
+so the motion history stays consistent.
+
+38
+00:02:34.075 --> 00:02:37.600
+The same reliability signal
+also shapes training.
+
+39
+00:02:38.050 --> 00:02:43.500
+Wrist supervision is applied only on frames
+where the hand was actually observed,
+
+40
+00:02:43.950 --> 00:02:46.592
+and a jerk-matching loss encourages the
+
+41
+00:02:46.592 --> 00:02:49.775
+prediction to follow
+natural temporal dynamics.
+
+42
+00:02:52.375 --> 00:02:56.957
+Here are results on real headset hand
+tracking from the GORP benchmark.
+
+43
+00:02:56.957 --> 00:02:59.925
+All methods receive the
+same measured signals.
+
+44
+00:03:06.425 --> 00:03:09.750
+While the hands are tracked,
+BRIK follows them closely.
+
+45
+00:03:16.250 --> 00:03:19.500
+During dropouts, the motion stays natural,
+
+46
+00:03:26.000 --> 00:03:30.075
+and when tracking returns, BRIK
+re-acquires the hands smoothly.
+
+47
+00:03:41.075 --> 00:03:44.467
+Evaluated end to end with
+measured headset inputs,
+
+48
+00:03:44.467 --> 00:03:49.012
+BRIK achieves the lowest velocity
+error among the compared methods,
+
+49
+00:03:49.012 --> 00:03:51.250
+while keeping overall jitter low.
+
+50
+00:03:51.850 --> 00:03:56.722
+Its transitions are still not as smooth
+as those of the smoothest baseline,
+
+51
+00:03:56.722 --> 00:03:59.125
+a limitation we discuss in the paper.
+
+52
+00:04:01.525 --> 00:04:05.670
+We also integrated BRIK into a
+real-time VR application and
+
+53
+00:04:05.670 --> 00:04:09.675
+ran a within-subject study
+with twenty-four participants.
+
+54
+00:04:10.175 --> 00:04:14.292
+Participants rated BRIK
+significantly higher than both the
+
+55
+00:04:14.292 --> 00:04:18.410
+predictor-only variant and the
+RPM baseline on embodiment,
+
+56
+00:04:18.410 --> 00:04:21.675
+naturalness, synchrony,
+accuracy, and latency.
+
+57
+00:04:22.175 --> 00:04:27.500
+Perceived smoothness and transition
+continuity showed no significant difference.
+
+58
+00:04:29.700 --> 00:04:35.625
+BRIK: learned motion priors and IK, working
+together under unreliable hand tracking.
+
+59
+00:04:36.225 --> 00:04:37.650
+Thank you.
