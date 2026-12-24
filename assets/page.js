@@ -96,12 +96,12 @@
     clips.hero.frames.at(-1)(0);
   });
 
-  /* live bars at the lower left of every avatar: velocity error and jitter against the ground truth */
-  const TINT = { pair: ['#36ae8a', '#ee8a70'], gate: ['#5f8fe8'], q141: ['#9aa1b5', '#36ae8a', '#5f8fe8'] };
-  for (const k of ['pair', 'gate', 'q141', 'q000', 'q153']) {
-    const { live } = C[k], cmp = k[0] === 'q', top = cmp ? [30, 1.6] : [20, 3];     // full scale of the two bars
+  /* live bars at the lower left of the avatars of the first two clip chapters: velocity error and jitter against the ground truth */
+  const TINT = { pair: ['#36ae8a', '#ee8a70'], gate: ['#5f8fe8'] };
+  for (const k in TINT) {
+    const { live } = C[k], top = [20, 3];     // full scale of the two bars
     const el = document.createElement('div'); el.className = 'meters'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = live.map((_, i) => `<div class="meter" style="--c:${(TINT[k] || TINT.q141)[i]}"><p>Vel. error <small>cm/s</small></p><div><i></i><b></b></div><p>Jitter <small>10² m/s³</small></p><div><i></i><b></b></div></div>`).join('');
+    el.innerHTML = live.map((_, i) => `<div class="meter" style="--c:${TINT[k][i]}"><p>Vel. error <small>cm/s</small></p><div><i></i><b></b></div><p>Jitter <small>10² m/s³</small></p><div><i></i><b></b></div></div>`).join('');
     clips[k].v.parentElement.append(el);
     const bar = $$('i', el), num = $$('b', el);
     const show = (f) => live.forEach((s, i) => s.forEach((v, q) => { bar[i * 2 + q].style.setProperty('--v', clamp(v[f] / top[q])); num[i * 2 + q].textContent = v[f].toFixed(q ? 2 : 1); }));
