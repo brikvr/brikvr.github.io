@@ -216,63 +216,62 @@ and when tracking returns, BRIK
 re-acquires the hands smoothly.
 
 47
-00:03:41.075 --> 00:03:44.467
-Evaluated end to end with
-measured headset inputs,
+00:03:41.075 --> 00:03:42.958
+With measured headset inputs,
 
 48
-00:03:44.467 --> 00:03:49.012
+00:03:42.958 --> 00:03:47.308
 BRIK achieves the lowest velocity
 error among the compared methods,
 
 49
-00:03:49.012 --> 00:03:51.250
+00:03:47.308 --> 00:03:49.450
 while keeping overall jitter low.
 
 50
-00:03:51.850 --> 00:03:56.722
+00:03:50.050 --> 00:03:54.922
 Its transitions are still not as smooth
 as those of the smoothest baseline,
 
 51
-00:03:56.722 --> 00:03:59.125
+00:03:54.922 --> 00:03:57.325
 a limitation we discuss in the paper.
 
 52
-00:04:01.525 --> 00:04:05.670
+00:03:59.725 --> 00:04:03.870
 We also integrated BRIK into a
 real-time VR application and
 
 53
-00:04:05.670 --> 00:04:09.675
+00:04:03.870 --> 00:04:07.875
 ran a within-subject study
 with twenty-four participants.
 
 54
-00:04:10.175 --> 00:04:14.292
+00:04:08.375 --> 00:04:12.492
 Participants rated BRIK
 significantly higher than both the
 
 55
-00:04:14.292 --> 00:04:18.410
+00:04:12.492 --> 00:04:16.610
 predictor-only variant and the
 RPM baseline on embodiment,
 
 56
-00:04:18.410 --> 00:04:21.675
+00:04:16.610 --> 00:04:19.875
 naturalness, synchrony,
 accuracy, and latency.
 
 57
-00:04:22.175 --> 00:04:27.500
+00:04:20.375 --> 00:04:25.700
 Perceived smoothness and transition
 continuity showed no significant difference.
 
 58
-00:04:29.700 --> 00:04:35.625
+00:04:27.900 --> 00:04:33.825
 BRIK: learned motion priors and IK, working
 together under unreliable hand tracking.
 
 59
-00:04:36.225 --> 00:04:37.650
+00:04:34.425 --> 00:04:35.850
 Thank you.
